@@ -10,7 +10,7 @@ class Pipeline(unittest.TestCase):
         for hop in ("showrunner -> agentmatch", "agentmatch -> showrunner", "showrunner -> teamplanner",
                     "teamplanner -> showrunner", "showrunner -> spillthetea", "spillthetea -> showrunner", "showrunner -> you"):
             self.assertIn(hop, out)
-        self.assertIn("And THAT is the tea", out)
+        self.assertIn("where the tale stands for now", out)
         (ROOT / "private_keys.json").unlink(missing_ok=True)
 
 if __name__ == "__main__":
