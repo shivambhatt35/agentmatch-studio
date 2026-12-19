@@ -7,7 +7,7 @@
 <a href="https://shivambhatt35.github.io/agentmatch-studio/"><img src="https://img.shields.io/badge/▶_TRY_THE_LIVE_DEMO-caf78e?style=for-the-badge&labelColor=11121b" alt="Try the live demo"></a>
 <a href="SUBMISSION.md"><img src="https://img.shields.io/badge/hackathon-checklist-f4b6d2?style=for-the-badge&labelColor=11121b" alt="Submission checklist"></a>
 
-![uAgents](https://img.shields.io/badge/Fetch.ai-4_uAgents-545b9e?style=flat-square) ![Protocol](https://img.shields.io/badge/Agent_Chat_Protocol-ready-4d8975?style=flat-square) ![ASI:One](https://img.shields.io/badge/ASI:One-discoverable_after_registration-a47b52?style=flat-square) ![Tests](https://img.shields.io/badge/tests-passing-caf78e?style=flat-square) ![No keys](https://img.shields.io/badge/web_app-no_keys,_no_server-296a81?style=flat-square)
+![uAgents](https://img.shields.io/badge/Fetch.ai-4_uAgents-545b9e?style=flat-square) ![Protocol](https://img.shields.io/badge/Agent_Chat_Protocol-ready-4d8975?style=flat-square) ![ASI:One](https://img.shields.io/badge/ASI:One-discoverable_after_registration-a47b52?style=flat-square) ![Tests](https://img.shields.io/badge/tests-included-caf78e?style=flat-square) ![No keys](https://img.shields.io/badge/web_app-no_keys,_no_server-296a81?style=flat-square)
 
 <img src="docs/images/swipe-demo.gif" width="460" alt="Animated: dragging agent cards right shows SPILL IT and the goss meter heats up; dragging left shows NOT MY TEA">
 
