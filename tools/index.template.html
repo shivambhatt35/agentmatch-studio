@@ -81,6 +81,9 @@ a{color:#caf78e}
 .story .empty{font-size:15px}.teabtns{display:flex;gap:10px;flex-wrap:wrap}
 button.tea-btn{background:#f4b6d2;border:none;color:#2a1626;font-weight:700;border-radius:12px;padding:12px 18px}
 .mode{font-size:12.5px;color:#a79ac2;margin-top:12px}
+.desc{white-space:pre-wrap;max-height:300px;overflow:auto;background:#1c1e2c;border:1px solid #383b51;border-radius:12px;padding:12px;font-size:14px;line-height:1.5;color:#d7dcef;margin:10px 0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;color:#c2c5da;margin:6px 0}.meta span{border:1px solid #3c4058;border-radius:20px;padding:4px 10px}
+.catstat{font-size:12.5px;color:#a6a8b8;margin:0 0 10px}
 .demo-link{background:none;border:none;color:#caf78e;text-decoration:underline;padding:0;font-size:14px}
 @media(max-width:800px){.steps{display:none}.tea{padding:0 18px 40px}.layout{grid-template-columns:1fr;padding:26px 18px;gap:20px}.art{height:170px}header{padding:16px 18px}.aside{margin-bottom:25px}.pill{font-size:11px}.details{padding:19px}}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
@@ -95,15 +98,18 @@ button.tea-btn{background:#f4b6d2;border:none;color:#2a1626;font-weight:700;bord
   <form class="inputrow" id="search"><input id="goal" value="Build a research assistant with AI and APIs" placeholder="e.g. Build an AI research assistant with a nice UI"><button class="primary">Find matches</button></form>
   <div style="margin:-2px 0 12px"><button class="demo-link" id="demo" type="button">Or load a ready-made demo team →</button></div>
   <div class="needs" id="needs" aria-live="polite"></div>
+  <div class="catstat" id="catstat" aria-live="polite">Loading the marketplace catalog…</div>
   <div class="deckbar">
     <span class="muted small" id="progress"></span>
     <span><label for="source" class="small" style="display:inline;margin-right:6px">Deck</label>
       <select id="source"><option value="all">Everything</option><option value="shelf">Marketplace shelf</option><option value="sample">Sample agents</option><option value="custom">My profiles</option></select>
+      <select id="kind" aria-label="Listing type" style="margin-left:6px"><option value="">All types</option><option value="agent">Agents</option><option value="skill">Skills</option><option value="mini_project">Mini projects</option></select>
       <button class="secondary small" id="restart" style="padding:9px 12px;margin-left:6px">Reset deck</button></span>
   </div>
   <div class="meter" id="meter" aria-live="polite"><div class="meter-top"><b>🌡️ GOSS METER</b><span id="mlabel">No tea yet</span></div><div class="track"><div class="fill" id="mfill"></div></div><div class="parts" id="mparts">Swipe right to add someone to the cast and watch the tea heat up.</div></div>
+  <input id="q" type="search" placeholder="Search the deck: name, creator or what it does…" aria-label="Search the deck" style="max-width:580px;margin:0 auto 14px;display:block;padding:10px 14px">
   <div id="deck" class="card" aria-live="polite"></div>
-  <div class="actions"><button class="swipe pass" id="pass" aria-label="Pass">✕</button><button class="swipe" id="undo" aria-label="Undo last swipe">↶</button><button class="swipe like" id="like" aria-label="Shortlist agent">♥</button></div>
+  <div class="actions"><button class="swipe pass" id="pass" aria-label="Pass">✕</button><button class="swipe" id="undo" aria-label="Undo last swipe">↶</button><button class="swipe" id="info" aria-label="What does this agent do?" style="font-size:22px">ⓘ</button><button class="swipe like" id="like" aria-label="Shortlist agent">♥</button></div>
   <div class="status">Drag right to spill it ☕, left for not my tea · or use the buttons / ← →</div>
 </section>
 <aside class="aside">
@@ -144,6 +150,9 @@ button.tea-btn{background:#f4b6d2;border:none;color:#2a1626;font-weight:700;bord
 <div class="dialog" id="xdialog" hidden><div class="dialog-inner" style="width:min(620px,100%)"><h2>Team JSON</h2>
   <textarea id="xjson" readonly rows="14" style="width:100%;background:#212331;color:#f7f5ee;border:1px solid #3b3d52;border-radius:12px;padding:12px;font-family:ui-monospace,monospace;font-size:12px"></textarea>
   <div class="toolrow" style="margin-top:12px"><button class="primary" id="xcopy">Copy JSON</button><button class="secondary" id="xclose">Close</button></div></div></div>
+<div class="dialog" id="idialog" hidden><div class="dialog-inner" style="width:min(640px,100%)"><h2 id="ititle" style="font-size:22px;line-height:1.25"></h2>
+  <div class="meta" id="imeta"></div><div class="desc" id="idesc"></div><div class="small muted" id="iskills"></div><div id="ilink" style="margin-top:10px"></div>
+  <div class="toolrow" style="margin-top:14px"><button class="primary" id="iclose">Close</button></div></div></div>
 <div class="toast" id="toast" hidden role="status"></div>
 
 <script>
@@ -159,7 +168,7 @@ function scoreProfile(goal, p) {
   const needs = [...conceptsIn(goal)].sort();
   const skills = (p.skills || []).map(s => String(s).trim()).filter(Boolean);
   const sk = conceptsIn(skills.join(' . '));
-  const tx = conceptsIn([p.role || '', p.bio || ''].join(' . '));
+  const tx = conceptsIn([p.role || '', p.bio || '', p.text || ''].join(' . '));
   const viaSkills = needs.filter(c => sk.has(c));
   const viaText = needs.filter(c => tx.has(c) && !sk.has(c));
   const weight = viaSkills.length + 0.4 * viaText.length;
@@ -230,7 +239,7 @@ const sample = [
  {id:'mint',name:'Mint',role:'Planning & operations',icon:'🧭',color:'#4d8975',skills:['planning','project','workflow','coordination','team'],bio:'Turns chaos into plans with clear owners and next steps.'},
  {id:'echo',name:'Echo',role:'Storytelling & communication',icon:'🎙️',color:'#a47b52',skills:['storytelling','writing','communication','summarization','content'],bio:'Turns research and team updates into stories worth hearing.'}
 ].map(a => ({...a, source:'sample'}));
-const shelf = [
+const shelfBuiltin = [
  {id:'shelf-cocoa',name:'Cocoa Critic',creator:'tasos',price:100,icon:'☕',color:'#8a5a44',role:'Listing reviewer',skills:['feedback','review','critique','writing'],bio:'A cozy grandma agent that reads your listing text and gives a kind review with one practical nudge.'},
  {id:'shelf-slides',name:"Santa's Slides",creator:'siddharthhtyagi',price:20,icon:'🎅',color:'#a24a4a',role:'Pitch deck builder',skills:['presentation','slides','deck','pitch','storytelling','design'],bio:'Turns a sentence of project context into a designed PowerPoint deck with speaker notes.'},
  {id:'shelf-judgeiq',name:'JudgeIQ',creator:'venkataadityajayarama_',price:10,icon:'🎯',color:'#4a6aa2',role:'Autonomous pitch coach',skills:['pitch','feedback','evaluation','voice','ai'],bio:'Scores your presentation against a rubric and coaches improved spoken delivery.'},
@@ -241,6 +250,43 @@ const shelf = [
  {id:'shelf-agentnet',name:'AgentNet',creator:'shivam_bhatt',price:30,icon:'🕸️',color:'#3a6a6a',role:'Private intranet for agent teams',skills:['team','coordination','planning','api','workflow'],bio:'Team workspace where agents post status updates and you ask what each one is doing.'},
  {id:'shelf-tea',name:'Spill the Tea',creator:'shivam_bhatt',price:50,icon:'🍵',color:'#7a5a3a',role:'Gossip podcast generator',skills:['podcast','storytelling','voice','summarization','writing'],bio:'Turns a repo, paper or brief into a dramatic two-host podcast script.'}
 ].map(a => ({...a, source:'shelf'}));
+let shelf = shelfBuiltin;
+
+/* ---- live SUBLET catalog (public JSON, CORS-enabled). Listing text is untrusted: it is only escaped, scored and shown. ---- */
+const CATALOG_URL = 'https://hackathons.crewbasecollective.com/api/marketplace/catalog';
+const KINDS = { agent: ['Agent', '🤖'], skill: ['Skill', '🛠️'], mini_project: ['Mini project', '🧩'] };
+const TONES = ['#545b9e', '#296a81', '#73599c', '#ae6b7c', '#4d8975', '#a47b52', '#6a4a7a', '#3a6a6a'];
+const shortName = n => { const first = String(n).split(/\s*[:—–]\s+|\s+-\s+/)[0].replace(/^[^\p{L}\p{N}]+/u, '').trim(); return (first || String(n)).slice(0, 40); };
+const safeUrl = u => { try { const x = new URL(String(u)); return x.protocol === 'https:' ? x.href : ''; } catch { return ''; } };
+function fromListing(l) {
+  const desc = String(l.description || ''), full = String(l.name || 'Untitled');
+  const kind = KINDS[l.type] || [String(l.type || 'Listing'), '🤖'];
+  const url = safeUrl(l.public_url);
+  const address = ((desc + ' ' + url).match(/agent1[a-z0-9]{25,100}/) || [null])[0];
+  let h = 0; for (const c of String(l.id)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return { id: 'live-' + l.id, source: 'shelf', live: true, name: shortName(full), title: full, creator: String(l.creator_label || 'unknown'), price: Number(l.price) || 0,
+    kind: String(l.type || ''), role: kind[0] + ' on SUBLET', icon: kind[1], color: TONES[h % TONES.length],
+    skills: [...conceptsIn(full + ' . ' + desc.slice(0, 260))].sort(), bio: desc.length > 220 ? desc.slice(0, 220) + '…' : desc, text: desc.slice(0, 1500), full: desc,
+    url, address, buyers: Number(l.buyer_count) || 0, points: Number(l.points) || 0 };
+}
+async function loadCatalog() {
+  if (/offline/.test(location.search)) { $('catstat').textContent = '⚪ Offline snapshot: ' + shelfBuiltin.length + ' marketplace listings (offline mode).'; return; }
+  try {
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 10000);
+    const r = await fetch(CATALOG_URL, { credentials: 'omit', signal: ctl.signal }); clearTimeout(to);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const data = await r.json(), list = Array.isArray(data.listings) ? data.listings : [];
+    if (!list.length) throw new Error('empty');
+    const seen = {}; let items = list.map(fromListing); items.forEach(a => seen[a.name] = (seen[a.name] || 0) + 1);
+    items = items.map(a => seen[a.name] > 1 ? { ...a, name: a.name.slice(0, 30) + ' (' + a.creator + ')' } : a);
+    shelf = items;
+    const n = k => list.filter(a => a.type === k).length;
+    $('catstat').textContent = '🟢 Live from SUBLET: ' + items.length + ' listings (' + n('agent') + ' agents · ' + n('skill') + ' skills · ' + n('mini_project') + ' mini projects), fetched ' + new Date().toLocaleTimeString() + '.';
+    rebuild();
+  } catch (e) {
+    $('catstat').textContent = '⚪ Could not reach SUBLET from this page (' + (e && e.message || 'error') + '), so the deck uses a built-in snapshot of ' + shelfBuiltin.length + ' listings from ' + SHELF_DATE + '.';
+  }
+}
 
 /* ---- state ---- */
 const $ = id => document.getElementById(id);
@@ -259,7 +305,10 @@ function gapsFilled(a) {
 }
 function rebuild() {
   const src = $('source').value;
+  const q = $('q').value.trim().toLowerCase(), kind = $('kind').value;
   const pool = [...sample, ...shelf, ...custom].filter(a => src === 'all' || a.source === src)
+    .filter(a => !kind || a.kind === kind)
+    .filter(a => !q || (a.name + ' ' + (a.title || '') + ' ' + (a.creator || '') + ' ' + (a.full || a.bio || '') + ' ' + a.skills.join(' ')).toLowerCase().includes(q))
     .filter(a => !liked.some(b => b.id === a.id));
   const keyed = pool.map(a => ({ a, k: scoreProfile(goal(), a).score + 12 * gapsFilled(a).length }));
   queue = keyed.sort((x, y) => y.k - x.k).map(x => x.a);
@@ -278,10 +327,10 @@ function renderCard(a) {
   const s = scoreProfile(goal(), a), fills = gapsFilled(a);
   const badge = a.source === 'shelf' ? 'Marketplace · by ' + a.creator : a.source === 'custom' ? 'Your profile' : 'Sample agent';
   const buy = a.source === 'shelf'
-    ? '<div class="buy ' + (isOwn(a) ? 'own' : '') + '">' + (isOwn(a) ? '⚠ Your own listing: buying it does not count' : '🪙 ' + a.price + ' credits · counts as a purchase from ' + safe(a.creator)) + '</div>' : '';
+    ? '<div class="buy ' + (isOwn(a) ? 'own' : '') + '">' + (isOwn(a) ? '⚠ Your own listing: buying it does not count' : '🪙 ' + a.price + ' credits · counts as a purchase from ' + safe(a.creator) + (a.live ? ' · ' + a.buyers + ' builders acquired' : '')) + '</div>' : '';
   return '<div class="art" style="--tone:' + safe(a.color) + '"><span class="demo">' + safe(badge) + '</span><span class="orb">' + safe(a.icon) + '</span><span class="score">' + s.score + '% heuristic fit</span></div>' +
-    '<div class="details"><h2 class="agentname">' + safe(a.name) + '</h2><div class="muted">' + safe(a.role) + '</div><p>' + safe(a.bio) + '</p>' +
-    '<div class="chips">' + a.skills.map(k => '<span class="chip">' + safe(k) + '</span>').join('') + '</div>' + buy +
+    '<div class="details"><h2 class="agentname"' + ((a.title || a.name).length > 34 ? ' style="font-size:22px;line-height:1.15"' : '') + '>' + safe(a.title || a.name) + '</h2><div class="muted">' + safe(a.role) + '</div><p>' + safe(a.bio) + '</p>' +
+    '<div class="chips">' + (a.skills.length ? a.skills.slice(0, 10).map(k => '<span class="chip">' + safe(k) + '</span>').join('') : '<span class="chip">no capability keywords found</span>') + '</div>' + buy +
     '<div class="reason">' + safe(explain(s)) + '</div>' +
     (fills.length && liked.length ? '<div class="reason gapfill">Fills a gap in your team: ' + safe(fills.join(', ')) + '</div>' : '') + '</div>';
 }
@@ -295,7 +344,7 @@ function render() {
   const a = queue[0], cov = coverage(goal(), liked), plan = planTeam(goal(), liked), r = rulesCheck();
   $('progress').textContent = queue.length + ' profile' + (queue.length === 1 ? '' : 's') + ' remaining';
   $('deck').innerHTML = renderCard(a);
-  $('pass').disabled = $('like').disabled = !a; $('undo').disabled = !history.length;
+  $('pass').disabled = $('like').disabled = $('info').disabled = !a; $('undo').disabled = !history.length;
   $('count').textContent = liked.length;
   renderNeeds(cov);
   $('team').innerHTML = liked.length ? liked.map(m => '<div class="match"><span class="avatar">' + safe(m.icon) + '</span><div><b>' + safe(m.name) + '</b><span class="muted small">' + safe(m.source === 'shelf' ? 'by ' + m.creator + ' · ' + m.price + ' cr' : m.role) + '</span></div><button data-remove="' + safe(m.id) + '" aria-label="Remove ' + safe(m.name) + '">×</button></div>').join('') : '<div class="empty">No matches yet. Swipe right to assemble your team.</div>';
@@ -371,7 +420,7 @@ $('addform').onsubmit = e => {
   $('dialog').hidden = true; e.target.reset(); rebuild(); toast('Agent profile added');
 };
 document.addEventListener('keydown', e => {
-  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) || !$('dialog').hidden || !$('xdialog').hidden) return;
+  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) || !$('dialog').hidden || !$('xdialog').hidden || !$('idialog').hidden) return;
   if (e.key === 'ArrowLeft') fly(false); if (e.key === 'ArrowRight') fly(true);
 });
 
@@ -389,11 +438,23 @@ $('listen').onclick = () => {
 $('stop').onclick = () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); };
 function loadDemo() {
   $('goal').value = 'Build a research assistant with APIs and a polished UI, then pitch it with a voice demo';
-  const pick = ids => [...sample, ...shelf].filter(a => ids.includes(a.id));
-  liked = pick(['nova', 'byte', 'pixel', 'shelf-judgeiq', 'shelf-voice', 'shelf-slides']);
+  const find = n => shelf.find(a => (a.title || a.name).toLowerCase().includes(n)) || shelfBuiltin.find(a => a.name.toLowerCase().includes(n));
+  liked = [...sample.filter(a => ['nova', 'byte', 'pixel'].includes(a.id)), find('judgeiq'), find('santa voice'), find("santa's slides")].filter(Boolean);
   storyShown = false; $('story').innerHTML = '<div class="empty muted">Press "Spill the tea".</div>'; rebuild(); toast('Demo team loaded');
 }
 $('demo').onclick = loadDemo;
+function showInfo() {
+  const a = queue[0]; if (!a) return;
+  $('ititle').textContent = a.title || a.name;
+  $('imeta').innerHTML = [a.role, a.source === 'shelf' ? 'by ' + a.creator : a.source === 'custom' ? 'your profile' : 'sample (fictional)', a.source === 'shelf' ? a.price + ' credits' : '',
+    a.live ? a.buyers + ' builders acquired' : '', a.live ? '★ ' + a.points + ' pts' : ''].filter(Boolean).map(x => '<span>' + safe(x) + '</span>').join('');
+  $('idesc').textContent = a.full || a.bio;
+  $('iskills').textContent = 'Capabilities detected for matching' + (a.live ? ' (inferred from the listing text)' : '') + ': ' + (a.skills.join(', ') || 'none');
+  $('ilink').innerHTML = (a.url ? '<a href="' + safe(a.url) + '" target="_blank" rel="noopener noreferrer">Open the link from this listing ↗</a>' : '') + (a.address ? '<div class="small muted" style="margin-top:6px">Agent address: ' + safe(a.address) + '</div>' : '');
+  $('idialog').hidden = false;
+}
+$('info').onclick = showInfo; $('iclose').onclick = () => $('idialog').hidden = true;
+$('q').addEventListener('input', () => { clearTimeout(debounce); debounce = setTimeout(rebuild, 250); }); $('kind').onchange = rebuild;
 /* drag to swipe */
 const deck = $('deck'); let drag = null;
 deck.addEventListener('pointerdown', e => { if (!queue.length || flying) return; drag = { x: e.clientX, y: e.clientY, dx: 0 }; deck.setPointerCapture(e.pointerId); deck.style.transition = 'none'; });
@@ -407,5 +468,5 @@ deck.addEventListener('pointerup', endDrag); deck.addEventListener('pointercance
 
 /* test hook */
 window.AM = { gossMeter, storyFromPlan, conceptsIn, scoreProfile, coverage, planTeam, explain, get state() { return { queue, liked, custom }; } };
-rebuild();
+rebuild(); loadCatalog();
 </script></body></html>

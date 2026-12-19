@@ -68,7 +68,7 @@ def score_profile(goal, profile):
     needs = sorted(concepts_in(goal))
     skills = [str(s).strip() for s in (profile.get("skills") or []) if str(s).strip()]
     skill_c = concepts_in(" . ".join(skills))
-    text_c = concepts_in(" . ".join(str(profile.get(k, "")) for k in ("role", "bio")))
+    text_c = concepts_in(" . ".join(str(profile.get(k, "")) for k in ("role", "bio", "text")))
     via_skills = [c for c in needs if c in skill_c]
     via_text = [c for c in needs if c in text_c and c not in skill_c]
     weight = len(via_skills) + 0.4 * len(via_text)

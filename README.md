@@ -28,6 +28,8 @@
 | Control | What it does |
 |---|---|
 | Goal box | Detects needed capabilities live (green = covered, pink = gap) |
+| **Search + type filter** | Search all marketplace listings by name, creator or what they do; filter agents / skills / mini projects |
+| **ⓘ What it does** | Full listing text, creator, price, builders acquired, points, the listing's link and any `agent1…` address found in it |
 | Drag a card / ♥ / ✕ / ← → | Spill it or pass; cards that fill a team gap rise to the top |
 | ↶ Undo, Reset deck, Deck selector | Rewind, re-deal, or filter: everything / marketplace shelf / sample agents / my profiles |
 | **Goss meter** | Heats up with cast, gaps, backups and shelf purchases |
@@ -127,8 +129,15 @@ Spill the Tea also accepts a public GitHub / arXiv / Agentverse link or an `agen
 ## How matching works
 Text is lowercased into word tokens (plural "s" dropped) and looked up in ~15 capability concepts with synonyms (`api` ← integration, sdk, webhook, mcp …). A profile's **skills** count fully, words only in its **role/bio** count 0.4. Whole words only, so "maintain" does not match "ai". It is a transparent keyword heuristic, not a capability test.
 
-## Marketplace purchase check
-The app ships a **snapshot (Dec 18, 2026)** of nine public SUBLET listings (skills inferred from each listing's text) and checks your shortlist against the event rules: at least 3 purchases from 3 different creators, within 100 credits, never your own work. Set your handle in the sidebar. The event page states both "3 creations from 3 different people" and "2 purchases from 2 different people", so the check uses 3. Confirm prices and rules on the live shelf and event page.
+## Marketplace: every listing, live
+When you open the app from a normal browser (GitHub Pages or `web/index.html`), it loads the **entire public SUBLET catalog** (agents, skills and mini projects) from the marketplace's own public JSON endpoint, which allows cross-origin reads. Nothing is scraped, stored or sent anywhere: your browser fetches it, and the app turns every listing into a swipeable card. Capabilities are inferred from the listing text with the same keyword + synonym method, so a card's chips are a guess, and **ⓘ** shows the full original text so you can judge what the agent really does.
+
+- If SUBLET can't be reached (offline, blocked, or a sandboxed viewer), the app says so and falls back to a built-in snapshot of nine listings from Dec 18, 2026.
+- Listing text is untrusted input: it is only escaped, scored and displayed, and only `https:` links are clickable.
+- Descriptions belong to their creators. The app links back instead of republishing them.
+
+### Purchase check
+Your shortlist is checked against the event rules: at least 3 purchases from 3 different creators, within 100 credits, never your own work (set your handle in the sidebar; matching is by creator name). The event page states both "3 creations from 3 different people" and "2 purchases from 2 different people", so the check uses 3. Prices and rules can change: confirm them on the live shelf and event page. Free (0-credit) listings are counted as purchases here, which you should confirm with the organizers.
 
 ## Tests
 ```bash
@@ -153,7 +162,7 @@ tests/    test_core.py test_pipeline.py test_web.py
 
 ## Honest limits
 - Fit scores and the goss meter are keyword heuristics for fun and orientation, not evaluations of an agent.
-- Sample profiles are fictional. Marketplace profiles are a dated snapshot; availability and purchases are never verified.
+- Sample profiles are fictional. Capabilities of marketplace listings are inferred from their text; availability and purchases are never verified.
 - The built-in story is template narration of your plan. Model-written stories need an `ASI_ONE_API_KEY` and send source text to ASI:One.
 - Agentverse registration and ASI:One discovery are manual steps that the tests do not cover; the agent-to-agent run was tested locally, not over the live network.
 

@@ -9,7 +9,7 @@ Source: the event's Luma page (read Dec 18, 2026). Items marked ⬜ need **you**
 | 2 | **Register them on Agentverse** | ⬜ you | Run each agent, open its Agent Inspector link, **Connect → Mailbox**. Add a good description/README on its Agentverse profile |
 | 3 | Make them **findable on ASI:One** | ⬜ you | After registering, test from ASI:One chat by asking for the agent by name; chat with it using the example in the README |
 | 4 | **List agents on the Crewbase (SUBLET) marketplace** | ⬜ you | Add listings for the new agents (TeamPlanner, Showrunner, Studio). Include test prompt and agent address |
-| 5 | **Buy creations from other people**: the page says at least 3 creations from 3 different people (one section says 2 from 2). Plan for **3** | ⬜ you | Use the app's purchase check (sidebar) to plan; then buy on SUBLET and fill the table at the end of README.md |
+| 5 | **Buy creations from other people** (the app can browse all live listings: search, ⓘ for what each does): the page says at least 3 creations from 3 different people (one section says 2 from 2). Plan for **3** | ⬜ you | Use the app's purchase check (sidebar) to plan; then buy on SUBLET and fill the table at the end of README.md |
 | 6 | No fake trades, no second accounts, **never buy your own work** | ✅ designed in | The app flags your own listings and does not count them |
 | 7 | Final project = your work **plus** the purchased creations | ⬜ you | Wire at least one purchased agent into the Showrunner flow (the orchestrator takes any agent address) and credit it in README |
 | 8 | **Demo**: 3 min per team: what you built, what you bought, who made it | ⬜ you | Script in `docs/DEMO_SCRIPT.md` |
