@@ -16,25 +16,27 @@ def join_list(items):
 
 
 def story_from_plan(goal, plan, members=None, buys=None):
-    """plan: output of core.matching.plan_team. members: profiles. buys: [{name, creator}]."""
+    """plan: output of core.matching.plan_team. members: profiles. buys: [{name, creator}].
+    Told as a short story by a friend, one voice, no step numbers."""
     names = [str(m.get("name", "Unnamed")) for m in (members or [])] or sorted(plan.get("workload", {}))
     steps, gaps = plan.get("steps", []), plan.get("gaps", [])
-    paras = [f"You know who I met today? A whole crew, and they are planning this: {goal}."]
-    paras.append(f"Here's the cast: {join_list(names)}." if names else "Nobody has joined the cast yet.")
+    paras = [f"You know who I met today? A whole crew, and they have a quest: {goal}."]
+    paras.append(f"Here is who set out together: {join_list(names)}." if names else "Nobody has joined the crew yet.")
     if not steps and not gaps:
-        paras.append("I couldn't spot any capability words in that goal, so there's no plan to gossip about yet.")
-    for s in steps:
-        line = f"For {s['need']}, {s['owner']} has it covered"
-        line += f", and {s['backup']} is hovering nearby just in case." if s.get("backup") else "."
+        paras.append("I couldn't spot any capability words in that quest, so the story hasn't really begun.")
+    for i, s in enumerate(steps):
+        tr = "To begin with" if i == 0 else "Finally" if i == len(steps) - 1 else ("Then" if i % 2 else "After that")
+        line = f"{tr}, there was {s['need']}, and {s['owner']} took it on"
+        line += f", with {s['backup']} standing by in case anything went wrong." if s.get("backup") else "."
         paras.append(line)
     if gaps:
-        paras.append(f"Now the plot thickens. Nobody on this team owns {join_list(gaps)}. That's a hole in the story.")
+        paras.append(f"But there was a problem. Nobody in the crew knew how to do {join_list(gaps)}, and every good story has a missing piece.")
     elif steps:
-        paras.append("And get this: every single step has an owner. Suspiciously organized.")
+        paras.append("And somehow, every part of the journey had someone to carry it.")
     if buys:
-        paras.append("Plot twist: the crew went shopping on the marketplace shelf and picked up "
+        paras.append("Along the way they stopped by the marketplace and brought home "
                      + join_list([f"{b['name']} by {b['creator']}" for b in buys]) + ".")
-    paras.append("And THAT is the tea. Everything here comes from your plan. Scores are keyword heuristics, not verified results.")
+    paras.append("And that is where the tale stands for now. It comes from your plan, and the scores are keyword heuristics, not proven results.")
     return "\n\n".join(paras)
 
 

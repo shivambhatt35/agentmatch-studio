@@ -136,11 +136,11 @@ button.tea-btn{background:#f4b6d2;border:none;color:#2a1626;font-weight:700;bord
 </main>
 <section class="tea" id="teasec"><div class="teabox">
   <h2>3 · <em>Spill the tea</em> ☕</h2>
-  <p class="muted" style="margin:0">One narrator turns your plan into a story, then gossips about each cast member using only that agent's own marketplace listing. Nothing is invented.</p>
+  <p class="muted" style="margin:0">One narrator tells your plan as a short story, then gossips about each cast member using only that agent's own marketplace listing. Nothing is invented.</p>
   <div class="story" id="story" aria-live="polite"><div class="empty muted">Shortlist a few agents, then spill the tea.</div></div>
-  <div class="teabtns"><button class="tea-btn" id="spill">☕ Spill the tea</button><button class="secondary" id="listen">🎧 Listen</button><button class="secondary" id="stop">Stop</button></div>
+  <div class="teabtns"><button class="tea-btn" id="spill">☕ Spill the tea</button><button class="secondary" id="listen">🎧 Listen</button><button class="secondary" id="stop">Stop</button><select id="voice" aria-label="Narrator voice" style="max-width:240px"></select><select id="vrate" aria-label="Speaking speed"><option value="0.85">Slow</option><option value="0.95" selected>Storyteller</option><option value="1.1">Brisk</option></select></div>
   <div class="casttea" id="casttea"></div>
-  <div class="mode">Mode: template narration grounded in your plan (no model, no network). The same story is produced by the Spill the Tea agent in this repo. Listening uses your browser's built-in voice.</div>
+  <div class="mode">Mode: story narration grounded in your plan (no model, no network). The same story is produced by the Spill the Tea agent in this repo. Listening uses a voice built into your browser or device. Pick the most natural one from the list; the quality depends on what your device has installed.</div>
 </div></section>
 
 <div class="dialog" id="dialog" hidden><form class="dialog-inner" id="addform">
@@ -211,14 +211,17 @@ function planTeam(goal, members) {
 const joinList = a => a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 function storyFromPlan(goal, plan, members, buys) {
   const names = members.length ? members.map(m => m.name) : Object.keys(plan.workload).sort();
-  const P = ['You know who I met today? A whole crew, and they are planning this: ' + goal + '.'];
-  P.push(names.length ? "Here's the cast: " + joinList(names) + '.' : 'Nobody has joined the cast yet.');
-  if (!plan.steps.length && !plan.gaps.length) P.push("I couldn't spot any capability words in that goal, so there's no plan to gossip about yet.");
-  for (const s of plan.steps) P.push('For ' + s.need + ', ' + s.owner + ' has it covered' + (s.backup ? ', and ' + s.backup + ' is hovering nearby just in case.' : '.'));
-  if (plan.gaps.length) P.push('Now the plot thickens. Nobody on this team owns ' + joinList(plan.gaps) + ". That's a hole in the story.");
-  else if (plan.steps.length) P.push('And get this: every single step has an owner. Suspiciously organized.');
-  if (buys && buys.length) P.push('Plot twist: the crew went shopping on the marketplace shelf and picked up ' + joinList(buys.map(b => b.name + ' by ' + b.creator)) + '.');
-  P.push('And THAT is the tea. Everything here comes from your plan. Scores are keyword heuristics, not verified results.');
+  const P = ['You know who I met today? A whole crew, and they have a quest: ' + goal + '.'];
+  P.push(names.length ? 'Here is who set out together: ' + joinList(names) + '.' : 'Nobody has joined the crew yet.');
+  if (!plan.steps.length && !plan.gaps.length) P.push("I couldn't spot any capability words in that quest, so the story hasn't really begun.");
+  plan.steps.forEach((s, i) => {
+    const tr = i === 0 ? 'To begin with' : i === plan.steps.length - 1 ? 'Finally' : (i % 2 ? 'Then' : 'After that');
+    P.push(tr + ', there was ' + s.need + ', and ' + s.owner + ' took it on' + (s.backup ? ', with ' + s.backup + ' standing by in case anything went wrong.' : '.'));
+  });
+  if (plan.gaps.length) P.push('But there was a problem. Nobody in the crew knew how to do ' + joinList(plan.gaps) + ', and every good story has a missing piece.');
+  else if (plan.steps.length) P.push('And somehow, every part of the journey had someone to carry it.');
+  if (buys && buys.length) P.push('Along the way they stopped by the marketplace and brought home ' + joinList(buys.map(b => b.name + ' by ' + b.creator)) + '.');
+  P.push('And that is where the tale stands for now. It comes from your plan, and the scores are keyword heuristics, not proven results.');
   return P.join('\n\n');
 }
 
@@ -350,7 +353,7 @@ function teaOnAgent(a, goalText) {
   let h = 0; for (const ch of String(a.id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   const open = ['You know who I met today? ' + a.name + '.', 'You know who I ran into today? ' + a.name + '.', 'Guess who I met today. ' + a.name + '.'][h % 3];
   const P = [open], what = doesWhat(a);
-  P.push(what ? "Here's what its own listing says it does: " + what : 'Its listing is suspiciously quiet about what it does.');
+  P.push(what ? 'Its own listing says: ' + what : 'Its listing is suspiciously quiet about what it does.');
   const isShelf = a.source === 'shelf';
   if (isShelf) {
     let t = 'It belongs to ' + a.creator + ', and the price tag is ' + (a.price ? a.price + ' credits' : 'zero credits (free, which is a bold move)') + '.';
@@ -363,13 +366,13 @@ function teaOnAgent(a, goalText) {
   if (g && g.score > 20) P.push('For your goal it scores ' + g.score + '% on my keyword heuristic.' + (fills.length ? ' And it would fill a hole in your team: ' + joinList(fills) + '.' : ''));
   else if (g) P.push('For your goal the match looks thin (' + g.score + '%).');
   if (isOwn(a)) P.push('Careful: this is your own listing, so buying it will not count for the hackathon.');
-  P.push('That is the tea, paraphrased from the listing text. None of it is verified.');
+  P.push('That is what I heard, taken from its listing. None of it is verified.');
   return P;
 }
 function renderAgentTea() {
   const a = queue[0];
   $('agenttea').innerHTML = !a ? '' : '<h3><span>☕ Tea on ' + safe(a.name) + '</span><button class="secondary" id="agentlisten">🎧 Listen</button></h3>' + teaOnAgent(a, goal()).map(t => '<p>' + safe(t) + '</p>').join('');
-  const b = $('agentlisten'); if (b) b.onclick = () => { if (!('speechSynthesis' in window)) return toast('This browser has no built-in voice'); speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(teaOnAgent(queue[0], goal()).join(' '))); };
+  const b = $('agentlisten'); if (b) b.onclick = () => speakText(teaOnAgent(queue[0], goal()).join('\n\n'));
 }
 function rulesCheck() {
   const buys = liked.filter(a => a.source === 'shelf' && !isOwn(a)), own = liked.filter(isOwn);
@@ -461,6 +464,33 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft') fly(false); if (e.key === 'ArrowRight') fly(true);
 });
 
+/* ---- narrator voice: pick the most natural installed voice, speak sentence by sentence ---- */
+let voices = [];
+function voiceScore(v) {
+  let sc = 0; const n = v.name + ' ' + v.lang;
+  if (/^en/i.test(v.lang)) sc += 20; else return -1;
+  if (/natural|neural|premium|enhanced|online/i.test(n)) sc += 30;
+  if (/google uk english female|samantha|serena|ava\b|allison|karen|moira|tessa|jenny|aria|sonia|libby|zira/i.test(n)) sc += 15;
+  if (/^en-(GB|AU|US)/i.test(v.lang)) sc += 3;
+  if (/espeak|compact|novelty|bad news|bells|boing|cellos|whisper|zarvox|trinoids/i.test(n)) sc -= 40;
+  return sc;
+}
+function loadVoices() {
+  if (!('speechSynthesis' in window)) { $('voice').hidden = $('vrate').hidden = true; return; }
+  const all = speechSynthesis.getVoices(); if (!all.length) return;
+  const prev = $('voice').value;
+  voices = all.map(v => ({ v, sc: voiceScore(v) })).filter(x => x.sc >= 0).sort((a, b) => b.sc - a.sc).map(x => x.v);
+  $('voice').innerHTML = voices.map((v, i) => '<option value="' + i + '">' + safe(v.name + ' (' + v.lang + ')') + '</option>').join('') || '<option value="-1">Device default</option>';
+  if (prev && $('voice').querySelector('option[value="' + prev + '"]')) $('voice').value = prev;
+}
+if ('speechSynthesis' in window) { speechSynthesis.onvoiceschanged = loadVoices; }
+function speakText(text) {
+  if (!('speechSynthesis' in window)) return toast('This browser has no built-in voice');
+  speechSynthesis.cancel(); loadVoices();
+  const voice = voices[+$('voice').value] || null, rate = +$('vrate').value || 0.95;
+  const chunks = text.split(/\n\n+/).flatMap(p => p.match(/[^.!?]+[.!?]+["')\]]*|[^.!?]+$/g) || [p]).map(c => c.trim()).filter(Boolean);
+  chunks.forEach(c => { const u = new SpeechSynthesisUtterance(c); if (voice) { u.voice = voice; u.lang = voice.lang; } u.rate = rate; u.pitch = 1.02; speechSynthesis.speak(u); });
+}
 function buysNow() { return rulesCheck().buys.map(a => ({ name: a.name, creator: a.creator })); }
 function spill() {
   storyText = storyFromPlan(goal(), planTeam(goal(), liked), liked, buysNow()); storyShown = true; storyKey = goal() + '|' + liked.map(x => x.id).join(',');
@@ -472,7 +502,7 @@ $('spill').onclick = spill;
 $('listen').onclick = () => {
   if (!('speechSynthesis' in window)) return toast('This browser has no built-in voice');
   if (!storyShown) spill(); speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(storyText.replace(/\n\n/g, ' ... ') + ' ... Now the cast, one by one. ' + castText); u.rate = 1.02; speechSynthesis.speak(u);
+  speakText(storyText + '\n\nNow, about the crew, one by one.\n\n' + castText.replace(/ \.\.\. /g, '\n\n'));
 };
 $('stop').onclick = () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); };
 function loadDemo() {
@@ -507,5 +537,5 @@ deck.addEventListener('pointerup', endDrag); deck.addEventListener('pointercance
 
 /* test hook */
 window.AM = { teaOnAgent, doesWhat, gossMeter, storyFromPlan, conceptsIn, scoreProfile, coverage, planTeam, explain, get state() { return { queue, liked, custom }; } };
-rebuild(); loadCatalog();
+loadVoices(); rebuild(); loadCatalog();
 </script></body></html>
