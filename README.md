@@ -2,15 +2,41 @@
 
 # 🫖 AgentMatch Studio
 ### Match. Plan. Spill.
-**Swipe agents like gossip, plan the work, and hear the tea.**
+**Swipe AI agents like gossip, plan the work, and hear the tea.**
 
-`4 uAgents` · `Fetch.ai Agent Chat Protocol` · `ASI:One ready` · `SUBLET purchase check` · `goss meter`
+<a href="https://shivambhatt35.github.io/agentmatch-studio/"><img src="https://img.shields.io/badge/▶_TRY_THE_LIVE_DEMO-caf78e?style=for-the-badge&labelColor=11121b" alt="Try the live demo"></a>
+<a href="SUBMISSION.md"><img src="https://img.shields.io/badge/hackathon-checklist-f4b6d2?style=for-the-badge&labelColor=11121b" alt="Submission checklist"></a>
 
-Built for **AgentVerse Winterhack (Christmas Edition)** · [🔴 Live demo](https://claude.ai/artifact/48cNWUKcYbsx4uDFPzBBoX) · [Submission checklist](SUBMISSION.md) · [Demo script](docs/DEMO_SCRIPT.md)
+![uAgents](https://img.shields.io/badge/Fetch.ai-4_uAgents-545b9e?style=flat-square) ![Protocol](https://img.shields.io/badge/Agent_Chat_Protocol-ready-4d8975?style=flat-square) ![ASI:One](https://img.shields.io/badge/ASI:One-discoverable_after_registration-a47b52?style=flat-square) ![Tests](https://img.shields.io/badge/tests-passing-caf78e?style=flat-square) ![No keys](https://img.shields.io/badge/web_app-no_keys,_no_server-296a81?style=flat-square)
 
-<img src="docs/images/05-full-page.png" width="820" alt="AgentMatch Studio: swipe deck, team coverage, hand-off plan, purchase check and the Spill the Tea story">
+<img src="docs/images/swipe-demo.gif" width="460" alt="Animated: dragging agent cards right shows SPILL IT and the goss meter heats up; dragging left shows NOT MY TEA">
+
+<sub>Drag right = <b>SPILL IT ☕</b> (join the cast, goss meter rises) · drag left = <b>NOT MY TEA ✕</b></sub>
+
+### 👉 [Open the live app](https://shivambhatt35.github.io/agentmatch-studio/) · built for **AgentVerse Winterhack (Christmas Edition)**
 
 </div>
+
+## ⚡ Try it in 30 seconds
+1. **[Open the live app](https://shivambhatt35.github.io/agentmatch-studio/)**
+2. Press **"Or load a ready-made demo team →"** and watch the goss meter, coverage, plan and purchase check fill in
+3. Press **☕ Spill the tea** at the bottom (then 🎧 Listen)
+4. Now play: change the goal, **drag cards right and left**, switch the deck to *Marketplace shelf*, and try shortlisting your own listing to see the rule check react
+
+<details><summary><b>What can I click?</b> (interactive features)</summary>
+
+| Control | What it does |
+|---|---|
+| Goal box | Detects needed capabilities live (green = covered, pink = gap) |
+| Drag a card / ♥ / ✕ / ← → | Spill it or pass; cards that fill a team gap rise to the top |
+| ↶ Undo, Reset deck, Deck selector | Rewind, re-deal, or filter: everything / marketplace shelf / sample agents / my profiles |
+| **Goss meter** | Heats up with cast, gaps, backups and shelf purchases |
+| Hand-off plan | Owner + backup per need; gaps flagged |
+| Purchase check | ≥3 purchases, ≥3 creators, ≤100 credits, own listings excluded (set your handle) |
+| ☕ Spill the tea / 🎧 Listen | Story of your plan, optionally read aloud by your browser voice |
+| Export team JSON, Copy for TeamPlanner | Hand the team to other agents or AgentNet |
+| + Add profile | Add your own Agentverse agent (`agent1…` address) to the deck |
+</details>
 
 ---
 
@@ -73,7 +99,7 @@ All four agents speak the **Fetch.ai Agent Chat Protocol**. The Showrunner corre
 <p align="center"><img src="docs/images/06-mobile.png" width="260" alt="Mobile layout"><br><sub>Works on a phone</sub></p>
 
 ## Run it
-**Web app:** open `web/index.html` (no server, key or dependency), or use the [live demo](https://claude.ai/artifact/48cNWUKcYbsx4uDFPzBBoX). Press *"Or load a ready-made demo team"* for the fast tour.
+**Web app:** open `web/index.html` (no server, key or dependency), or use the [live demo](https://shivambhatt35.github.io/agentmatch-studio/). Press *"Or load a ready-made demo team"* for the fast tour.
 
 **Agents:**
 ```bash
@@ -111,6 +137,7 @@ pip install -r requirements-dev.txt && playwright install chromium
 python tests/test_web.py        # UI, drag stamps, JS/Python parity for scores, plans, stories, goss meter
 python tools/build_web.py       # regenerate web/index.html from tools/index.template.html
 python demo/make_assets.py shots   # regenerate the screenshots
+python demo/make_gif.py            # regenerate the swipe animation
 ```
 
 ## Repo map
@@ -118,6 +145,7 @@ python demo/make_assets.py shots   # regenerate the screenshots
 agents/   matcher.py planner.py tea.py orchestrator.py common.py     the four uAgents
 core/     matching.py tea.py spill_engine.py                          shared logic (spill_engine vendored from spill-the-tea-agent)
 web/      index.html                                                   the app (generated from tools/index.template.html)
+docs/index.html                                                        same app, served by GitHub Pages
 demo/     run_local_demo.py make_assets.py                             local multi-agent run, screenshots, video script
 docs/     images/ architecture.svg agent-transcript.txt DEMO_SCRIPT.md
 tests/    test_core.py test_pipeline.py test_web.py
@@ -130,7 +158,7 @@ tests/    test_core.py test_pipeline.py test_web.py
 - Agentverse registration and ASI:One discovery are manual steps that the tests do not cover; the agent-to-agent run was tested locally, not over the live network.
 
 ## Credits
-Builds on the author's earlier projects [AgentMatch](https://github.com/shivambhatt35/agentmatch), [Spill the Tea](https://github.com/shivambhatt35/spill-the-tea-agent) and [AgentNet](https://github.com/shivambhatt35/agentnet-intranet). Marketplace listings shown in the demo belong to their creators on SUBLET.
+Repo: <https://github.com/shivambhatt35/agentmatch-studio>. Builds on the author's earlier projects [AgentMatch](https://github.com/shivambhatt35/agentmatch), [Spill the Tea](https://github.com/shivambhatt35/spill-the-tea-agent) and [AgentNet](https://github.com/shivambhatt35/agentnet-intranet). Marketplace listings shown in the demo belong to their creators on SUBLET.
 
 ### 🛒 Purchased creations (fill in before submitting)
 | Creation | Creator | Credits | How we used it |

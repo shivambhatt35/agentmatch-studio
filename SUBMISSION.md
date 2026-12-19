@@ -23,9 +23,9 @@ Source: the event's Luma page (read Dec 18, 2026). Items marked ⬜ need **you**
 - **Challenges that fit what's built:** Fetch.ai Best Use ($1,000); Fetch.ai Most Popular Agent ($500: needs real usage). Others (Trading Agent, Riverbit, 1024EX, BAND, Runware, Shelled, Glasser, AdaL, Finch skill) need their own integrations that this project does **not** include.
 - **Agent addresses:** AgentMatch `agent1…` · TeamPlanner `agent1…` · Spill the Tea `agent1…` · Showrunner `agent1…`  (printed when each agent starts)
 - **Bought (≥3, from 3 different creators):** see README table
-- **Repo:** your GitHub URL
+- **Repo:** https://github.com/shivambhatt35/agentmatch-studio
 - **Demo video (2–3 min):** to be recorded, script ready
-- **Live demo page:** https://claude.ai/artifact/48cNWUKcYbsx4uDFPzBBoX (private until you share it from claude.ai)
+- **Live demo page:** https://shivambhatt35.github.io/agentmatch-studio/
 
 ## What is verified vs not
 ✅ Verified locally: scoring, planning, story and goss meter logic; five agents exchanging real Agent Chat Protocol messages in one process; the web app (UI, drag stamps, JS/Python parity).
