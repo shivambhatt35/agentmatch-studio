@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" font-family="Outfit,Inter,system-ui,sans-serif">
+<rect width="1200" height="560" fill="#11121b"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#caf78e"/></marker></defs>
+<text x="40" y="52" fill="#f7f5ee" font-size="30" font-weight="800">AgentMatch Studio <tspan fill="#caf78e">· Match → Plan → Spill</tspan></text>
+<text x="40" y="82" fill="#a6a8b8" font-size="16">One chat message in. Four uAgents talk to each other over the Fetch.ai Agent Chat Protocol. One story out.</text>
+<g font-size="17" text-anchor="middle">
+<rect x="40" y="170" width="170" height="90" rx="18" fill="#1c1e2c" stroke="#3c4058"/><text x="125" y="210" fill="#f7f5ee" font-weight="700">You on ASI:One</text><text x="125" y="236" fill="#a6a8b8" font-size="14">goal + candidate agents</text>
+<rect x="270" y="150" width="200" height="130" rx="18" fill="#26331f" stroke="#caf78e" stroke-width="2"/><text x="370" y="196" fill="#caf78e" font-weight="800" font-size="20">Showrunner</text><text x="370" y="222" fill="#d7e7c4" font-size="14">orchestrator agent</text><text x="370" y="244" fill="#d7e7c4" font-size="14">correlates replies by ref</text>
+<rect x="560" y="110" width="190" height="80" rx="18" fill="#1c1e2c" stroke="#545b9e" stroke-width="2"/><text x="655" y="146" fill="#f7f5ee" font-weight="700">1 · AgentMatch</text><text x="655" y="170" fill="#a6a8b8" font-size="14">rank + explain fit</text>
+<rect x="560" y="240" width="190" height="80" rx="18" fill="#1c1e2c" stroke="#4d8975" stroke-width="2"/><text x="655" y="276" fill="#f7f5ee" font-weight="700">2 · TeamPlanner</text><text x="655" y="300" fill="#a6a8b8" font-size="14">owner + backup + gaps</text>
+<rect x="560" y="370" width="190" height="80" rx="18" fill="#1c1e2c" stroke="#ae6b7c" stroke-width="2"/><text x="655" y="406" fill="#f7f5ee" font-weight="700">3 · Spill the Tea</text><text x="655" y="430" fill="#a6a8b8" font-size="14">grounded story</text>
+<rect x="860" y="170" width="300" height="190" rx="18" fill="#1b1d29" stroke="#3c4058"/><text x="1010" y="204" fill="#f7f5ee" font-weight="700">core/ (shared logic)</text>
+<text x="1010" y="236" fill="#a6a8b8" font-size="14">matching.py · concept + synonym scoring</text><text x="1010" y="260" fill="#a6a8b8" font-size="14">plan_team · coverage · parse</text><text x="1010" y="284" fill="#a6a8b8" font-size="14">tea.py · story_from_plan</text><text x="1010" y="308" fill="#a6a8b8" font-size="14">spill_engine.py · link ingestion</text>
+<text x="1010" y="340" fill="#caf78e" font-size="13">same logic runs in the browser (parity-tested)</text>
+</g>
+<g stroke="#caf78e" stroke-width="2.5" fill="none" marker-end="url(#a)">
+<path d="M210 215 L268 215"/><path d="M470 190 L558 160"/><path d="M470 215 L558 280"/><path d="M470 245 Q520 400 558 410"/>
+</g>
+<g stroke="#6b6f8a" stroke-width="1.5" stroke-dasharray="5 5" fill="none"><path d="M750 150 L858 200"/><path d="M750 280 L858 265"/><path d="M750 410 L858 330"/></g>
+<text x="470" y="470" fill="#caf78e" font-size="14" text-anchor="middle" opacity=".0">.</text>
+<text x="300" y="330" fill="#a6a8b8" font-size="14" text-anchor="middle">each worker replies to the Showrunner</text><text x="300" y="350" fill="#a6a8b8" font-size="14" text-anchor="middle">(JSON + ref), so users never mix</text>
+<rect x="40" y="480" width="1120" height="52" rx="14" fill="#1c1e2c" stroke="#3c4058"/>
+<text x="600" y="512" fill="#d7dae7" font-size="16" text-anchor="middle">Web app (web/index.html): swipe deck · team coverage · hand-off plan · SUBLET purchase check · Spill the Tea · export JSON</text>
+</svg>

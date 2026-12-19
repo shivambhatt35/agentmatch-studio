@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+private_keys.json
+wallets/
+.env
+.venv/
+*.webm

@@ -1,0 +1,62 @@
+REQUEST (what the user types into ASI:One)
+--------------------------------------------
+goal: build a research assistant with APIs and a polished UI, then pitch it with a voice demo
+Nova: research, summarization, ai
+Byte: api, coding, python
+Pixel: design, ui, product
+Echo: storytelling, writing, voice
+Mint: planning, workflow, team
+
+AGENT TRACE (real messages between agents)
+--------------------------------------------
+you -> showrunner: goal='build a research assistant with APIs and a polished UI, then pitch it with a voice demo', 5 candidate agents
+showrunner -> agentmatch: rank 5 profiles
+agentmatch -> showrunner: top Echo (73/100); shortlisting 4
+showrunner -> teamplanner: assign owners
+teamplanner -> showrunner: 5 steps, gaps=none
+showrunner -> spillthetea: narrate the plan
+spillthetea -> showrunner: story ready
+showrunner -> you: final report
+
+FINAL REPORT (what the user reads back)
+--------------------------------------------
+Showrunner report
+Goal: build a research assistant with APIs and a polished UI, then pitch it with a voice demo
+
+1. MATCH (AgentMatch)
+   1. Echo - 73/100
+   2. Nova - 47/100
+   3. Byte - 47/100
+   4. Pixel - 47/100
+   5. Mint - 20/100
+
+   Shortlisted: Echo, Nova, Byte, Pixel
+
+2. PLAN (TeamPlanner)
+   1. research -> Nova
+   2. api -> Byte
+   3. design -> Pixel
+   4. storytelling -> Echo
+   5. voice -> Echo
+
+   Goss meter: 30/100 (Steeping)
+
+3. SPILL (Spill the Tea)
+
+Oh my God, grab your tea. Somebody just announced: build a research assistant with APIs and a polished UI, then pitch it with a voice demo.
+
+Here's the cast: Echo, Nova, Byte and Pixel.
+
+Step 1: research. Nova is on it.
+
+Step 2: api. Byte is on it.
+
+Step 3: design. Pixel is on it.
+
+Step 4: storytelling. Echo is on it.
+
+Step 5: voice. Echo is on it.
+
+And get this: every single step has an owner. Suspiciously organized.
+
+And THAT is the tea. Everything here comes from your plan. Scores are keyword heuristics, not verified results.
