@@ -29,6 +29,7 @@
 |---|---|
 | Goal box | Detects needed capabilities live (green = covered, pink = gap) |
 | **Search + type filter** | Search all marketplace listings by name, creator or what they do; filter agents / skills / mini projects |
+| **☕ Tea on this agent** | Under the card, a gossip paragraph about the agent on screen, built only from its own listing: what it does, who made it, price, buyers, skills, address, fit for your goal. 🎧 reads it aloud; after "Spill the tea" every cast member gets the same treatment |
 | **ⓘ What it does** | Full listing text, creator, price, builders acquired, points, the listing's link and any `agent1…` address found in it |
 | Drag a card / ♥ / ✕ / ← → | Spill it or pass; cards that fill a team gap rise to the top |
 | ↶ Undo, Reset deck, Deck selector | Rewind, re-deal, or filter: everything / marketplace shelf / sample agents / my profiles |

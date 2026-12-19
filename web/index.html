@@ -77,6 +77,7 @@ a{color:#caf78e}
 .tea{max-width:1120px;margin:0 auto;padding:0 25px 60px}
 .teabox{background:linear-gradient(135deg,#2a2236,#1c1e2c);border:1px solid #4a3d63;border-radius:28px;padding:30px}
 .teabox h2{margin:0 0 6px;font-size:30px;letter-spacing:-1px}.teabox h2 em{font-style:normal;color:#f4b6d2}
+.agenttea{max-width:580px;margin:16px auto 0;background:#241a2e;border:1px solid #5a3f6e;border-radius:20px;padding:16px 18px}.agenttea h3{margin:0 0 8px;font-size:15px;color:#f0c9ff;display:flex;justify-content:space-between;align-items:center;gap:8px}.agenttea p{margin:0 0 8px;font-size:15px;line-height:1.55;color:#efeaf7}.agenttea button{padding:6px 12px;font-size:13px}.casttea{margin-top:22px;display:grid;gap:12px}.casttea .cc{background:#241a2e;border:1px solid #5a3f6e;border-radius:16px;padding:14px 16px}.casttea h4{margin:0 0 6px;color:#f0c9ff}.casttea p{margin:0 0 6px;font-size:15px;line-height:1.5}
 .story{margin:18px 0;font-size:18px;line-height:1.6;color:#efeaf7;max-width:760px}.story p{margin:0 0 12px}
 .story .empty{font-size:15px}.teabtns{display:flex;gap:10px;flex-wrap:wrap}
 button.tea-btn{background:#f4b6d2;border:none;color:#2a1626;font-weight:700;border-radius:12px;padding:12px 18px}
@@ -110,6 +111,7 @@ button.tea-btn{background:#f4b6d2;border:none;color:#2a1626;font-weight:700;bord
   <input id="q" type="search" placeholder="Search the deck: name, creator or what it does…" aria-label="Search the deck" style="max-width:580px;margin:0 auto 14px;display:block;padding:10px 14px">
   <div id="deck" class="card" aria-live="polite"></div>
   <div class="actions"><button class="swipe pass" id="pass" aria-label="Pass">✕</button><button class="swipe" id="undo" aria-label="Undo last swipe">↶</button><button class="swipe" id="info" aria-label="What does this agent do?" style="font-size:22px">ⓘ</button><button class="swipe like" id="like" aria-label="Shortlist agent">♥</button></div>
+  <div class="agenttea" id="agenttea" aria-live="polite"></div>
   <div class="status">Drag right to spill it ☕, left for not my tea · or use the buttons / ← →</div>
 </section>
 <aside class="aside">
@@ -134,9 +136,10 @@ button.tea-btn{background:#f4b6d2;border:none;color:#2a1626;font-weight:700;bord
 </main>
 <section class="tea" id="teasec"><div class="teabox">
   <h2>3 · <em>Spill the tea</em> ☕</h2>
-  <p class="muted" style="margin:0">One narrator turns your plan into a story. Every line comes from your goal, team, plan and purchases. Nothing is invented.</p>
+  <p class="muted" style="margin:0">One narrator turns your plan into a story, then gossips about each cast member using only that agent's own marketplace listing. Nothing is invented.</p>
   <div class="story" id="story" aria-live="polite"><div class="empty muted">Shortlist a few agents, then spill the tea.</div></div>
   <div class="teabtns"><button class="tea-btn" id="spill">☕ Spill the tea</button><button class="secondary" id="listen">🎧 Listen</button><button class="secondary" id="stop">Stop</button></div>
+  <div class="casttea" id="casttea"></div>
   <div class="mode">Mode: template narration grounded in your plan (no model, no network). The same story is produced by the Spill the Tea agent in this repo. Listening uses your browser's built-in voice.</div>
 </div></section>
 
@@ -291,7 +294,7 @@ async function loadCatalog() {
 /* ---- state ---- */
 const $ = id => document.getElementById(id);
 const KEY = 'agentmatch-v2', BUDGET = 100, MIN_BUYS = 3;
-let custom = [], liked = [], history = [], queue = [], me = 'shivam_bhatt', flying = false, storyShown = false, storyText = '', storyKey = '';
+let custom = [], liked = [], history = [], queue = [], me = 'shivam_bhatt', flying = false, storyShown = false, storyText = '', castText = '', storyKey = '';
 try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); custom = s.custom || []; liked = s.liked || []; me = s.me || me; if (s.goal) $('goal').value = s.goal; } catch {}
 $('me').value = me; $('snapdate').textContent = SHELF_DATE;
 function save() { try { localStorage.setItem(KEY, JSON.stringify({ custom, liked, me, goal: $('goal').value })); } catch {} }
@@ -334,6 +337,40 @@ function renderCard(a) {
     '<div class="reason">' + safe(explain(s)) + '</div>' +
     (fills.length && liked.length ? '<div class="reason gapfill">Fills a gap in your team: ' + safe(fills.join(', ')) + '</div>' : '') + '</div>';
 }
+/* ---- per-agent gossip: built only from the agent's own listing ---- */
+const cleanText = t => String(t || '').replace(/https?:\/\/\S+/g, '').replace(/agent1[a-z0-9]{20,}/g, '').replace(/[`*_#>|]+/g, ' ').replace(/\s+/g, ' ').trim();
+function doesWhat(a) {
+  const t = cleanText(a.full || a.bio || ''); if (!t) return '';
+  const m = t.match(/^.{25,}?[.!?](\s|$)/); let x = (m ? m[0] : t).trim();
+  if (x.length > 220) x = x.slice(0, 217).replace(/\s+\S*$/, '') + '…';
+  return x;
+}
+function teaOnAgent(a, goalText) {
+  if (!a) return [];
+  let h = 0; for (const ch of String(a.id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const open = ['Okay, tea on ' + a.name + '.', 'Pull up a chair, this is about ' + a.name + '.', 'Psst. Have you heard about ' + a.name + '?'][h % 3];
+  const P = [open], what = doesWhat(a);
+  P.push(what ? "Here's what its own listing says it does: " + what : 'Its listing is suspiciously quiet about what it does.');
+  const isShelf = a.source === 'shelf';
+  if (isShelf) {
+    let t = 'It belongs to ' + a.creator + ', and the price tag is ' + (a.price ? a.price + ' credits' : 'zero credits (free, which is a bold move)') + '.';
+    if (a.live) t += a.buyers > 0 ? ' ' + a.buyers + (a.buyers === 1 ? ' builder has' : ' builders have') + ' already bought it' + (a.points ? ' and it has earned ' + a.points + ' points' : '') + '.' : ' Nobody has bought it yet, so you would be an early customer.';
+    P.push(t);
+  } else P.push(a.source === 'custom' ? 'This one is your own profile.' : 'This is a fictional sample agent, so there is no real gossip, only a demo persona.');
+  if (a.skills.length) P.push('My keyword read picks up: ' + joinList(a.skills.slice(0, 6)) + '.');
+  if (a.address) P.push('It shows an Agentverse address, so it might be reachable on ASI:One, though I cannot verify that from here.');
+  const g = goalText.trim() ? scoreProfile(goalText, a) : null, fills = liked.length ? gapsFilled(a) : [];
+  if (g && g.score > 20) P.push('For your goal it scores ' + g.score + '% on my keyword heuristic.' + (fills.length ? ' And it would fill a hole in your team: ' + joinList(fills) + '.' : ''));
+  else if (g) P.push('For your goal the match looks thin (' + g.score + '%).');
+  if (isOwn(a)) P.push('Careful: this is your own listing, so buying it will not count for the hackathon.');
+  P.push('That is the tea, paraphrased from the listing text. None of it is verified.');
+  return P;
+}
+function renderAgentTea() {
+  const a = queue[0];
+  $('agenttea').innerHTML = !a ? '' : '<h3><span>☕ Tea on ' + safe(a.name) + '</span><button class="secondary" id="agentlisten">🎧 Listen</button></h3>' + teaOnAgent(a, goal()).map(t => '<p>' + safe(t) + '</p>').join('');
+  const b = $('agentlisten'); if (b) b.onclick = () => { if (!('speechSynthesis' in window)) return toast('This browser has no built-in voice'); speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(teaOnAgent(queue[0], goal()).join(' '))); };
+}
 function rulesCheck() {
   const buys = liked.filter(a => a.source === 'shelf' && !isOwn(a)), own = liked.filter(isOwn);
   const creators = new Set(buys.map(a => a.creator.toLowerCase())), spend = buys.reduce((t, a) => t + a.price, 0);
@@ -343,7 +380,7 @@ function rulesCheck() {
 function render() {
   const a = queue[0], cov = coverage(goal(), liked), plan = planTeam(goal(), liked), r = rulesCheck();
   $('progress').textContent = queue.length + ' profile' + (queue.length === 1 ? '' : 's') + ' remaining';
-  $('deck').innerHTML = renderCard(a);
+  $('deck').innerHTML = renderCard(a); renderAgentTea();
   $('pass').disabled = $('like').disabled = $('info').disabled = !a; $('undo').disabled = !history.length;
   $('count').textContent = liked.length;
   renderNeeds(cov);
@@ -360,7 +397,7 @@ function render() {
   $('mfill').style.width = gm.score + '%'; $('mlabel').textContent = gm.score + ' / 100 · ' + gm.label;
   $('mparts').textContent = gm.parts.length ? 'cast, gaps, backups and shelf purchases: ' + gm.parts.map(p => p[0] + ' +' + p[1]).join(' · ') : 'Swipe right to add someone to the cast and watch the tea heat up.';
   const key = goal() + '|' + liked.map(x => x.id).join(',');
-  if (storyShown && key !== storyKey) { storyShown = false; $('story').innerHTML = '<div class="empty muted">Your team or goal changed. Spill again.</div>'; }
+  if (storyShown && key !== storyKey) { storyShown = false; $('story').innerHTML = '<div class="empty muted">Your team or goal changed. Spill again.</div>'; $('casttea').innerHTML = ''; }
   $('export').disabled = $('copyplan').disabled = $('spill').disabled = !liked.length;
   document.querySelectorAll('.step').forEach(el => { const n = +el.dataset.s;
     const done = n === 1 ? liked.length > 0 : n === 2 ? liked.length > 0 && plan.steps.length > 0 : storyShown;
@@ -427,13 +464,15 @@ document.addEventListener('keydown', e => {
 function buysNow() { return rulesCheck().buys.map(a => ({ name: a.name, creator: a.creator })); }
 function spill() {
   storyText = storyFromPlan(goal(), planTeam(goal(), liked), liked, buysNow()); storyShown = true; storyKey = goal() + '|' + liked.map(x => x.id).join(',');
-  $('story').innerHTML = storyText.split('\n\n').map(p => '<p>' + safe(p) + '</p>').join(''); render();
+  $('story').innerHTML = storyText.split('\n\n').map(p => '<p>' + safe(p) + '</p>').join('');
+  castText = liked.map(a => teaOnAgent(a, goal()).join(' ')).join(' ... ');
+  $('casttea').innerHTML = liked.map(a => '<div class="cc"><h4>' + safe(a.icon) + ' ' + safe(a.name) + '</h4>' + teaOnAgent(a, goal()).slice(1, -1).map(t => '<p>' + safe(t) + '</p>').join('') + '</div>').join(''); render();
 }
 $('spill').onclick = spill;
 $('listen').onclick = () => {
   if (!('speechSynthesis' in window)) return toast('This browser has no built-in voice');
   if (!storyShown) spill(); speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(storyText.replace(/\n\n/g, ' ... ')); u.rate = 1.02; speechSynthesis.speak(u);
+  const u = new SpeechSynthesisUtterance(storyText.replace(/\n\n/g, ' ... ') + ' ... Now the cast, one by one. ' + castText); u.rate = 1.02; speechSynthesis.speak(u);
 };
 $('stop').onclick = () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); };
 function loadDemo() {
@@ -467,6 +506,6 @@ function endDrag() { if (!drag) return; const dx = drag.dx; drag = null; deck.st
 deck.addEventListener('pointerup', endDrag); deck.addEventListener('pointercancel', endDrag);
 
 /* test hook */
-window.AM = { gossMeter, storyFromPlan, conceptsIn, scoreProfile, coverage, planTeam, explain, get state() { return { queue, liked, custom }; } };
+window.AM = { teaOnAgent, doesWhat, gossMeter, storyFromPlan, conceptsIn, scoreProfile, coverage, planTeam, explain, get state() { return { queue, liked, custom }; } };
 rebuild(); loadCatalog();
 </script></body></html>
