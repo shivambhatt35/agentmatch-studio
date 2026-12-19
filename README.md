@@ -176,3 +176,12 @@ Repo: <https://github.com/shivambhatt35/agentmatch-studio>. Builds on the author
 | _fill in_ | _fill in_ | | |
 | _fill in_ | _fill in_ | | |
 | _fill in_ | _fill in_ | | |
+
+## Put the agents on Agentverse (mailbox)
+
+```bash
+git clone https://github.com/shivambhatt35/agentmatch-studio && cd agentmatch-studio
+bash start_agents.sh matcher     # or: bash start_agents.sh   (all three agents)
+```
+
+Each agent prints an `agent1...` address and an "Agent inspector" link. Open the link, click **Connect**, then **Mailbox**, then **Finish**. The agent then shows up in your Agentverse account at `https://agentverse.ai/agents/details/<agent1...address>/profile`. Keep the terminal open while the agent should be reachable. `hosted/agentmatch_agent.py` is a single-file copy of AgentMatch for hosts that take one file.
