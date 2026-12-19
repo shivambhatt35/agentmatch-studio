@@ -19,13 +19,13 @@ def story_from_plan(goal, plan, members=None, buys=None):
     """plan: output of core.matching.plan_team. members: profiles. buys: [{name, creator}]."""
     names = [str(m.get("name", "Unnamed")) for m in (members or [])] or sorted(plan.get("workload", {}))
     steps, gaps = plan.get("steps", []), plan.get("gaps", [])
-    paras = [f"Oh my God, grab your tea. Somebody just announced: {goal}."]
+    paras = [f"You know who I met today? A whole crew, and they are planning this: {goal}."]
     paras.append(f"Here's the cast: {join_list(names)}." if names else "Nobody has joined the cast yet.")
     if not steps and not gaps:
         paras.append("I couldn't spot any capability words in that goal, so there's no plan to gossip about yet.")
     for s in steps:
-        line = f"Step {s['step']}: {s['need']}. {s['owner']} is on it"
-        line += f", and {s['backup']} is waiting in the wings." if s.get("backup") else "."
+        line = f"For {s['need']}, {s['owner']} has it covered"
+        line += f", and {s['backup']} is hovering nearby just in case." if s.get("backup") else "."
         paras.append(line)
     if gaps:
         paras.append(f"Now the plot thickens. Nobody on this team owns {join_list(gaps)}. That's a hole in the story.")

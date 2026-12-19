@@ -211,10 +211,10 @@ function planTeam(goal, members) {
 const joinList = a => a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 function storyFromPlan(goal, plan, members, buys) {
   const names = members.length ? members.map(m => m.name) : Object.keys(plan.workload).sort();
-  const P = ['Oh my God, grab your tea. Somebody just announced: ' + goal + '.'];
+  const P = ['You know who I met today? A whole crew, and they are planning this: ' + goal + '.'];
   P.push(names.length ? "Here's the cast: " + joinList(names) + '.' : 'Nobody has joined the cast yet.');
   if (!plan.steps.length && !plan.gaps.length) P.push("I couldn't spot any capability words in that goal, so there's no plan to gossip about yet.");
-  for (const s of plan.steps) P.push('Step ' + s.step + ': ' + s.need + '. ' + s.owner + ' is on it' + (s.backup ? ', and ' + s.backup + " is waiting in the wings." : '.'));
+  for (const s of plan.steps) P.push('For ' + s.need + ', ' + s.owner + ' has it covered' + (s.backup ? ', and ' + s.backup + ' is hovering nearby just in case.' : '.'));
   if (plan.gaps.length) P.push('Now the plot thickens. Nobody on this team owns ' + joinList(plan.gaps) + ". That's a hole in the story.");
   else if (plan.steps.length) P.push('And get this: every single step has an owner. Suspiciously organized.');
   if (buys && buys.length) P.push('Plot twist: the crew went shopping on the marketplace shelf and picked up ' + joinList(buys.map(b => b.name + ' by ' + b.creator)) + '.');
@@ -348,7 +348,7 @@ function doesWhat(a) {
 function teaOnAgent(a, goalText) {
   if (!a) return [];
   let h = 0; for (const ch of String(a.id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  const open = ['Okay, tea on ' + a.name + '.', 'Pull up a chair, this is about ' + a.name + '.', 'Psst. Have you heard about ' + a.name + '?'][h % 3];
+  const open = ['You know who I met today? ' + a.name + '.', 'You know who I ran into today? ' + a.name + '.', 'Guess who I met today. ' + a.name + '.'][h % 3];
   const P = [open], what = doesWhat(a);
   P.push(what ? "Here's what its own listing says it does: " + what : 'Its listing is suspiciously quiet about what it does.');
   const isShelf = a.source === 'shelf';

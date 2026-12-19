@@ -62,7 +62,7 @@ AgentMatch Studio turns that into three moves, and a goss meter that tells you h
 ### 🌡️ The goss meter
 A fun, transparent score of how much drama your plan holds. It is **not** a quality score.
 
-`score = 10 + 5 per cast member (max 6) + 15 per gap (the plot thickens) + 8 per step with a backup (waiting in the wings) + 12 per marketplace purchase (plot twist)`, capped at 100.
+`score = 10 + 5 per cast member (max 6) + 15 per gap (the plot thickens) + 8 per step with a backup (a backup hovering nearby) + 12 per marketplace purchase (plot twist)`, capped at 100.
 Under 25 *Lukewarm tea* · under 50 *Steeping* · under 75 *Piping hot* · otherwise *Scalding*. The browser and the Python agents compute it identically (parity-tested).
 
 ## How it fits together

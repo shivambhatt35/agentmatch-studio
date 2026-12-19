@@ -30,7 +30,7 @@ class Core(unittest.TestCase):
         with self.assertRaises(ValueError): parse_team_text("hello")
     def test_story_is_grounded(self):
         s = story_from_plan(GOAL + " and a UI", plan_team(GOAL + " and a UI", [NOVA, BYTE]), [NOVA, BYTE], [{"name": "JudgeIQ", "creator": "venkat"}])
-        for must in ("Nova and Byte", "Step 1: research. Nova is on it", "Nobody on this team owns design", "JudgeIQ by venkat", "keyword heuristics"):
+        for must in ("Nova and Byte", "For research, Nova has it covered", "Nobody on this team owns design", "JudgeIQ by venkat", "keyword heuristics"):
             self.assertIn(must, s)
         self.assertEqual(join_list(["a", "b", "c"]), "a, b and c")
         self.assertIn("every single step has an owner", story_from_plan(GOAL, plan_team(GOAL, [NOVA, BYTE]), [NOVA, BYTE]))
@@ -50,7 +50,7 @@ class Agents(unittest.TestCase):
         from agents import matcher, planner, tea
         txt = "goal: research with AI and a UI\nNova: research, ai\nPixel: design"
         self.assertIn("1. ", matcher.answer_for(txt)); self.assertIn("design -> Pixel", planner.answer_for(txt))
-        self.assertIn("Step 1", tea.answer_for(txt))
+        self.assertIn("has it covered", tea.answer_for(txt))
         self.assertIn("goal:", matcher.answer_for("hi")); self.assertIn("goal:", planner.answer_for("hi"))
     def test_ref_is_echoed(self):
         from agents import matcher, planner, tea
